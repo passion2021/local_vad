@@ -7,7 +7,7 @@ import numpy as np
 import sounddevice as sd
 from sounddevice import CallbackFlags
 from eou import predictor
-from sence import SenceVoice
+from sence import SenceVoice,Paraformer
 from vad import VAD
 from numpy.typing import NDArray
 from loguru import logger
@@ -28,7 +28,7 @@ class AsrService:
 
     def __init__(self, ):
         self._vad_model = VAD()
-        self._asr_model = SenceVoice()
+        self._asr_model = Paraformer()
         # 初始化示例队列和状态标志
         self._sample_queue: queue.Queue[tuple[NDArray[np.float32], bool]] = queue.Queue()
         self._buffer: queue.Queue[NDArray[np.float32]] = queue.Queue(maxsize=self.BUFFER_SIZE // self.VAD_SIZE)
@@ -143,18 +143,26 @@ class AsrService:
         speak_end = predictor.predict(pre_text)[0]
         if speak_end >= 0.5:
             self.temp_text += text
-            logger.info(f'检测到用户轮次结束：{self.temp_text}')
+            now_text = self.temp_text
+            logger.info(f'检测到用户轮次结束：{now_text}')
             self.temp_text = ''
+            return now_text
         else:
             self.temp_text += text
             logger.info(f'置信度：{speak_end}，当前句子：{self.temp_text}')
+
+    def call_llm(self, text):
+        pass
 
     def _process_detected_audio(self) -> None:
         logger.debug("Detected pause after speech. Processing...")
         detected_text = self.asr(self._samples)
         if detected_text:
             logger.success(f"ASR text: '{detected_text}'")
-            self.check_user_round_end_bert(detected_text)
+            user_turns = self.check_user_round_end_bert(detected_text)
+            if user_turns:
+                self.call_llm(user_turns)
+
         self.reset()
         self.input_stream.start()
 

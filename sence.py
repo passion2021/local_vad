@@ -27,3 +27,14 @@ class SenceVoice:
         )
         text = rich_transcription_postprocess(res[0]["text"])
         return text
+
+
+class Paraformer:
+    def __init__(self):
+        self.model = AutoModel(model="paraformer-zh", punc_model="ct-punc", vad_model="fsmn-vad")
+
+    def transcribe(self, audio) -> str:
+        res = self.model.generate(input=audio,
+                                  batch_size_s=300, )
+
+        return res[0]["text"]
