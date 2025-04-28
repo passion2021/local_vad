@@ -1,18 +1,17 @@
 import queue
 import re
 import threading
-from typing import List
-
 import numpy as np
 import sounddevice as sd
 from sounddevice import CallbackFlags
 from eou import predictor
-from sence import SenceVoice,Paraformer
+from sence import SenceVoice, Paraformer
 from vad import VAD
 from numpy.typing import NDArray
 from loguru import logger
 from libs.easy_llm import *
 from prompt.audio import ChatRoundEnd
+from script.test_pyttsx3 import tts
 
 model = gemma3_4b
 
@@ -145,6 +144,7 @@ class AsrService:
             self.temp_text += text
             now_text = self.temp_text
             logger.info(f'检测到用户轮次结束：{now_text}')
+            tts(text)
             self.temp_text = ''
             return now_text
         else:
