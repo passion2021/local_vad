@@ -1,7 +1,11 @@
+import os.path
+
 from funasr import AutoModel
 from funasr.utils.postprocess_utils import rich_transcription_postprocess
+from settings import BASE_DIR
+import os
 
-model_dir = "E:\FunASR\models\SenseVoiceSmall"
+model_dir = os.path.join(BASE_DIR, "models", "SenseVoiceSmall")
 
 
 class SenceVoice:

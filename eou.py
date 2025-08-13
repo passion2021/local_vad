@@ -58,6 +58,8 @@ class SentenceEndPredictor:
         :return: 该句子的置信度
         """
         return self.predict([sentence])[0]
+
+
 model_path = "E:\local_vad\models\SentenceEndPredictor\sentence_end_model.pt"  # 替换为你的模型路径
 predictor = SentenceEndPredictor(model_path)
 predictor.predict("我想查一下快递")
